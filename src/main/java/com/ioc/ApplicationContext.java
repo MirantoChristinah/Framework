@@ -17,6 +17,23 @@ public class ApplicationContext {
         }
     }
 
+
+    // Enregistre une instance deja construite dans le conteneur IoC
+    public void registerInstance(Class<?> clazz, Object instance) throws Exception {
+
+        if (!clazz.isInstance(instance)) {
+            throw new IllegalArgumentException(
+                "L'instance ne correspond pas a la classe : " + clazz.getName()
+            );
+        }
+
+        if (!singletons.containsKey(clazz)) {
+            singletons.put(clazz, instance);
+            injectDependencies(instance);
+        }
+    }
+
+
     // Injection de dependances par reflexion
     private void injectDependencies(Object instance) throws Exception {
         for (Field field : instance.getClass().getDeclaredFields()) {

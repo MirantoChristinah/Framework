@@ -1,4 +1,3 @@
-
 package com.controller;
 
 import jakarta.servlet.ServletContext;
@@ -22,6 +21,7 @@ import com.annotation.JsonAnnotation;
 import com.annotation.RoleRequired;
 import com.binding.BindingResult;
 import com.binding.ParameterBinder;
+import com.database.DatabaseManager;
 import com.ioc.ApplicationContext;
 import com.model.Mapping;
 import com.model.ModelView;
@@ -42,6 +42,7 @@ public class FrontControllerServlet extends HttpServlet {
     private String viewSuffix;
     private String sessionAuthAttribute;
     private ApplicationContext appContext;
+    private DatabaseManager databaseManager ;
 
     @Override
     public void init() throws ServletException {
@@ -56,6 +57,20 @@ public class FrontControllerServlet extends HttpServlet {
                     "Le conteneur IoC n'a pas ete initialise au demarrage."
             );
         }
+
+        // Recuperation du gestionnaire de base de donnees
+        this.databaseManager =
+                appContext.getBean(DatabaseManager.class);
+
+        if (this.databaseManager == null) {
+            throw new ServletException(
+                "DatabaseManager n'a pas ete initialise."
+            );
+        }
+
+        getServletContext().log(
+            "[DATABASE] DatabaseManager recupere avec succes."
+        );
 
         this.viewPrefix = (String) ctx.getAttribute("view-prefix");
         this.viewSuffix = (String) ctx.getAttribute("view-suffix");
