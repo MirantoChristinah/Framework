@@ -36,6 +36,9 @@ public class AppContextListener implements ServletContextListener {
         if (viewPrefix == null) viewPrefix = "/WEB-INF/Views/";
         if (viewSuffix == null) viewSuffix = ".jsp";
 
+        // Plusieurs paquets peuvent etre declares (ex : com.controller,com.repository)
+        String[] packages = packageToScan.split(",");
+
         try {
             // -----------------------------------------------------
             // 2. CREATION DU CONTENEUR IOC (UNE SEULE FOIS)
@@ -96,8 +99,14 @@ public class AppContextListener implements ServletContextListener {
 
             System.out.println("[DATABASE] Connexion a la base reussie !");
 
-            // Scan des classes
-            List<Class<?>> allClasses = scanPackage(packageToScan);
+            // Scan des classes de tous les paquets configures
+            List<Class<?>> allClasses = new ArrayList<>();
+            for (String pkg : packages) {
+                String p = pkg.trim();
+                if (!p.isEmpty()) {
+                    allClasses.addAll(scanPackage(p));
+                }
+            }
 
 
             // Enregistrer d'abord les Repository, puis Service, puis Controller
@@ -126,7 +135,12 @@ public class AppContextListener implements ServletContextListener {
             // 3. CONSTRUCTION DES ROUTES
             // -----------------------------------------------------
             Map<UrlMethod, Mapping> mappingUrls = new HashMap<>();
-            RouteLoader.buildRoutingTable(packageToScan, mappingUrls);
+            for (String pkg : packages) {
+                String p = pkg.trim();
+                if (!p.isEmpty()) {
+                    RouteLoader.buildRoutingTable(p, mappingUrls);
+                }
+            }
             context.setAttribute("mesRoutes", mappingUrls);
 
             // -----------------------------------------------------
