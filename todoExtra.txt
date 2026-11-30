@@ -1,0 +1,38 @@
+Systeme afahany medecin prescrire medicament sy tariny : syteme de santé 
+
+20/11/2023
+patient identifient unique : assina QRcode => url no fampiasana azy matetika mandeha any am url , de mipasser , de mscan am telephone de lasa any am url 
+de in miantso web service any am java de omeo anah ny informations anty olona ty
+rehefa mapiditra syptome le olona de isika manamboatra model na classification de mandeha le syptome le olona de manontany model tsika de mety hoe zaoa mahazo anio olona io tuberculose mahazo anio olona 
+de miampy ny parametre any , miampy informations lahy sa vavy taona ,..... 
+
+
+
+table anah patient no atao fotsiny loa patient simple , ampesaina amzay le sprint retraretra reny , version test any le izy 30 octobre
+etat civile, identifient unique (systeme ny identifient unique kay ka)
+Monolitique 
+ROle anaky 3 : public , patient, medecin 
+manamboatra crud na patient 
+
+
+micro service : zarazaraina le fonctionnalité bdb de mahazo beden , ty ho anah ente fotsiny , produit fotsiny de mifampiresaka am api fotsiny reoa evo , afaka samy manana base
+ de afaka language samy hafa koa 
+ 
+ 23/11/2026
+ Anao colonne ray tsika misy identifiant any le patient mihintsy 
+ manamboatra fonction à part tsy web 
+ associer amny le qrcode le patient tsirairay de makany am serveur php trotra 
+ le url id= zao associer amny le Qrcode => programme autonome ray => mijery ao anaty table patient raha mbola tsy misy Qrcode de creerny le qrcode fichier Jpeg 
+ ny azo atao repertoire ray dossier ray de id any rery no sous répertoire de misy hoe 7 de ao ambadika de qrcode de aveo hafa ndray sary de convention dooly zany rehetra zany 
+ raha manana id de fantatra ny Qrcode any 
+ tsy miaraka amny application ny asset rehetra 
+ le crud de aveo misy programme mandeha main de aveo afaka asintsiak chrone 
+ ny ataony maka ny ao anaty patient de aveo vérifiena raha efa ao mijery le qrcode => mnanomehy url de /patient/id 
+ de php no asaina mndray aniny de maka api de informations le patient 
+ 
+ programme autonome 
+ main miconnecte ,
+ structure any le projet :  service push au donnée (repository) afaka atao spring 
+ 
+ le depot any am gir ray iany 
+ de repertoire ray iany
