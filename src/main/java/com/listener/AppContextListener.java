@@ -43,6 +43,7 @@ public class AppContextListener implements ServletContextListener {
                         
             // Creation du conteneur IoC
             ApplicationContext appContext = new ApplicationContext();
+            
 
             // Chargement de la configuration de la base de donnees
             Properties dbProperties = new Properties();

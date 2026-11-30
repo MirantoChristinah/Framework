@@ -42,7 +42,7 @@ public class FrontControllerServlet extends HttpServlet {
     private String viewSuffix;
     private String sessionAuthAttribute;
     private ApplicationContext appContext;
-    private DatabaseManager databaseManager ;
+    DatabaseManager databaseManager ;
 
     @Override
     public void init() throws ServletException {
