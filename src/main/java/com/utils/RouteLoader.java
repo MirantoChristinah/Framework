@@ -3,6 +3,7 @@ package com.utils;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.net.URL;
+import java.nio.file.Paths;
 import java.util.Map;
 import com.annotation.AnnotationController;
 import com.annotation.UrlMapping;
@@ -19,7 +20,7 @@ public class RouteLoader {
 
         if (resource == null) return;
 
-        File directory = new File(resource.getFile());
+        File directory = Paths.get(resource.toURI()).toFile();
         if (directory.exists()) {
             scanDirectory(directory, packageName, mappingUrls);
         }
@@ -42,7 +43,16 @@ public class RouteLoader {
                             UrlMapping urlMapping = method.getAnnotation(UrlMapping.class);
                             
                             String urlValue = urlMapping.value();
-                            String httpMethod = urlMapping.method().toUpperCase();
+                            String httpMethod = urlMapping.method().trim().toUpperCase(
+                                    java.util.Locale.ROOT);
+
+                            if (!"GET".equals(httpMethod) && !"POST".equals(httpMethod)) {
+                                throw new IllegalArgumentException(
+                                        "Methode HTTP non prise en charge pour "
+                                                + cls.getName() + "." + method.getName()
+                                                + " : " + httpMethod
+                                );
+                            }
 
                             UrlMethod urlMethodKey = new UrlMethod(urlValue, httpMethod);
 
@@ -50,7 +60,11 @@ public class RouteLoader {
                                 throw new DuplicateUrlException(urlValue, httpMethod);
                             }
 
-                            Mapping mapping = new Mapping(cls.getName(), method.getName());
+                            Mapping mapping = new Mapping(
+                                    cls.getName(),
+                                    method.getName(),
+                                    method.getParameterTypes()
+                            );
                             mappingUrls.put(urlMethodKey, mapping);
                         }
                     }

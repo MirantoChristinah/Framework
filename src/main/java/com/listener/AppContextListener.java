@@ -48,56 +48,40 @@ public class AppContextListener implements ServletContextListener {
             ApplicationContext appContext = new ApplicationContext();
             
 
-            // Chargement de la configuration de la base de donnees
-            Properties dbProperties = new Properties();
-
+            // Une base de donnees n'est necessaire que si l'application la configure.
             try (InputStream input = context.getResourceAsStream(
                     "/WEB-INF/classes/db.properties")) {
+                if (input != null) {
+                    Properties dbProperties = new Properties();
+                    dbProperties.load(input);
 
-                if (input == null) {
-                    throw new RuntimeException(
-                        "Fichier db.properties introuvable dans WEB-INF/classes"
+                    String driver = dbProperties.getProperty("db.driver");
+                    String url = dbProperties.getProperty("db.url");
+                    String username = dbProperties.getProperty("db.username");
+                    String password = dbProperties.getProperty("db.password", "");
+
+                    if (driver == null || url == null || username == null) {
+                        throw new IllegalStateException(
+                                "Configuration de la base de donnees incomplete."
+                        );
+                    }
+
+                    DatabaseManager databaseManager = new DatabaseManager(
+                            driver, url, username, password
                     );
+                    if (!databaseManager.testConnection()) {
+                        throw new IllegalStateException(
+                                "Impossible de se connecter a la base de donnees."
+                        );
+                    }
+                    appContext.registerInstance(
+                            DatabaseManager.class, databaseManager
+                    );
+                    System.out.println("[DATABASE] Connexion a la base reussie !");
+                } else {
+                    context.log("[DATABASE] db.properties absent : base de donnees desactivee.");
                 }
-
-                dbProperties.load(input);
             }
-
-            // Recuperation des parametres
-            String driver = dbProperties.getProperty("db.driver");
-            String url = dbProperties.getProperty("db.url");
-            String username = dbProperties.getProperty("db.username");
-            String password = dbProperties.getProperty("db.password", "");
-
-            // Verification de la configuration
-            if (driver == null || url == null || username == null) {
-                throw new RuntimeException(
-                    "Configuration de la base de donnees incomplete."
-                );
-            }
-
-            // Creation du gestionnaire de base de donnees
-            DatabaseManager databaseManager = new DatabaseManager(
-                driver,
-                url,
-                username,
-                password
-            );
-
-            // Test de connexion
-            if (!databaseManager.testConnection()) {
-                throw new RuntimeException(
-                    "Impossible de se connecter a la base de donnees."
-                );
-            }
-
-            // Enregistrement dans le conteneur IoC
-            appContext.registerInstance(
-                DatabaseManager.class,
-                databaseManager
-            );
-
-            System.out.println("[DATABASE] Connexion a la base reussie !");
 
             // Scan des classes de tous les paquets configures
             List<Class<?>> allClasses = new ArrayList<>();
@@ -128,6 +112,7 @@ public class AppContextListener implements ServletContextListener {
                     System.out.println("[IOC] Controller enregistre : " + cls.getName());
                 }
             }
+            appContext.initialize();
 
             context.setAttribute("appContext", appContext);
 
@@ -172,7 +157,7 @@ public class AppContextListener implements ServletContextListener {
 
         if (resource == null) return classes;
 
-        File directory = new File(resource.getFile());
+        File directory = java.nio.file.Paths.get(resource.toURI()).toFile();
         scanDirectory(directory, packageName, classes);
         return classes;
     }

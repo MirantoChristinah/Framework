@@ -1,14 +1,26 @@
 package com.model;
 
 import java.util.Objects;
+import java.util.Locale;
 
 public class UrlMethod {
     private String url;
     private String method; // "GET" ou "POST"
 
     public UrlMethod(String url, String method) {
-        this.url = url;
-        this.method = method.toUpperCase(); // On force en majuscules pour eviter les erreurs de casse
+        String normalizedUrl = url == null ? "" : url.trim();
+        if (normalizedUrl.isEmpty()) {
+            normalizedUrl = "/";
+        } else if (!normalizedUrl.startsWith("/")) {
+            normalizedUrl = "/" + normalizedUrl;
+        }
+
+        if (method == null || method.trim().isEmpty()) {
+            throw new IllegalArgumentException("La methode HTTP ne peut pas etre vide.");
+        }
+
+        this.url = normalizedUrl;
+        this.method = method.trim().toUpperCase(Locale.ROOT);
     }
 
     public String getUrl() { return url; }

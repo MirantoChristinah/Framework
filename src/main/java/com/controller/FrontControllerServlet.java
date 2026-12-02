@@ -88,10 +88,7 @@ public class FrontControllerServlet extends HttpServlet {
 
         if (sessionAuthAttribute == null
                 || sessionAuthAttribute.trim().isEmpty()) {
-
-            throw new ServletException(
-                    "Le parametre sessionAuthAttribute doit etre configure dans web.xml."
-            );
+            sessionAuthAttribute = "user";
         }
 
         this.sessionAuthAttribute = sessionAuthAttribute.trim();
@@ -159,8 +156,13 @@ public class FrontControllerServlet extends HttpServlet {
 
             String methodName = mapping.getMethod();
 
-            Method method =
-                    chercherMethodeParNom(controllerClass, methodName);
+            Method method;
+            Class<?>[] parameterTypes = mapping.getParameterTypes();
+            if (parameterTypes == null) {
+                method = chercherMethodeParNom(controllerClass, methodName);
+            } else {
+                method = controllerClass.getDeclaredMethod(methodName, parameterTypes);
+            }
 
             if (method == null) {
                 throw new ServletException(
@@ -169,9 +171,7 @@ public class FrontControllerServlet extends HttpServlet {
             }
 
             if (!method.canAccess(controller)) {
-                throw new ServletException(
-                        "Acces a la methode refuse : " + methodName
-                );
+                method.setAccessible(true);
             }
 
             // VERIFICATION AUTHENTIFICATION
